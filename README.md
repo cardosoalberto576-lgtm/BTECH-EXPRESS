@@ -32,3 +32,6 @@ Solicitação de passageiros: GPS, modalidade (lotação ou particular), destino
 
 ## 4.3 — identidade visual de mobilidade
 Ícone vetorial de carro e motocicleta e ilustração de abertura com veículos e rota. Atualização do manifesto e cache; ícones de instalações existentes podem depender da atualização do navegador ou reinstalação.
+
+## 4.4 — WhatsApp e propriedade do projeto
+Importação voluntária por copiar e colar; interpretação local por regras de cidades, horários e vagas; revisão e confirmação pelo próprio passageiro/motorista antes de publicar. Não lê grupos automaticamente, não utiliza API do WhatsApp nem envia a mensagem original ao banco. Compartilhamento de anúncios pelo seletor do aparelho (ou cópia). Horários e vagas devem ser revisados. Consulte DIREITOS.txt. Repositório público permite visualização e forks; migrar para hospedagem compatível antes de torná-lo privado. Registro INPI e vinculação do administrador único ainda pendentes.
