@@ -29,3 +29,6 @@ Destino (cidade/localidade) e GPS obrigatório; origem aproximada vem do perfil 
 
 ## 4.2 — GPS primeiro
 Solicitação de passageiros: GPS, modalidade (lotação ou particular), destino e número de passageiros. Sem endereço de embarque manual, destino duplicado, preço informado pelo cliente, observações ou horário livre. Lotações anunciadas mantêm seu horário de saída. Atualização do cache para 4.2. Não exige nova migração além da 4.1.
+
+## 4.3 — identidade visual de mobilidade
+Ícone vetorial de carro e motocicleta e ilustração de abertura com veículos e rota. Atualização do manifesto e cache; ícones de instalações existentes podem depender da atualização do navegador ou reinstalação.
