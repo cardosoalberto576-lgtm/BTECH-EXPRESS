@@ -1,5 +1,5 @@
-# BTECH Express 2.0 — piloto
-Central de fornecedores, entregas por motoboys e lotações e redirecionamento ao Uber Envios. Não há catálogo nem entrega pelo fornecedor.
+# BTECH Express 3.0 — piloto
+Central de fornecedores, encomendas, corridas fechadas de passageiros, lotações com vagas e GPS de embarque sob autorização. Redirecionamento ao Uber Envios apenas para encomendas. Não há catálogo nem entrega pelo fornecedor.
 
 ## Publicação
 1. Settings > Pages > Deploy from a branch > main / (root).
@@ -11,3 +11,6 @@ Central de fornecedores, entregas por motoboys e lotações e redirecionamento a
 
 ## Limitações
 Sem nuvem configurada, o modo de demonstração grava apenas no navegador. Os fornecedores de exemplo são fictícios. Banco e autenticação ainda não testados em projeto real. A aprovação documental de motoristas, moderação, recuperação de senha pela interface, notificações push e rastreamento GPS não estão implementados. Motoristas autenticados podem ver corridas abertas e contatos comerciais; não inclua dados de clientes. Valide permissões, concorrência, privacidade e segurança antes do lançamento. As transações financeiras são externas. Uber Envios abre externamente, sem cotação, contratação ou rastreamento automáticos. Confira a disponibilidade local e regras de transporte, especialmente baterias danificadas. Não use corrida de passageiros para encomendas. Sem integração comercial oficial com Uber.
+
+## Atualização 3.0
+Em projeto novo, execute schema.sql completo. Se o schema 2.0 já estiver aplicado, execute somente migration-3.0.sql. Não execute ambos. Motoristas de passageiros devem ser aprovados manualmente em Conta > Gerenciar motoristas, após verificação de identidade, veículo, habilitação e autorizações locais. O banco limita vagas aceitas em uma viagem anunciada; o número exibido é o anunciado, não o saldo atualizado. O GPS registra um ponto estático autorizado, aberto no Google Maps; não há mapa ao vivo. Em modo local todos os dados são demonstração, não há comunicação real. Não divulgue para operação pública antes de testar RLS, concorrência, autenticação, consentimento, retenção de dados e permissões municipais/estaduais pertinentes. SQL preparado e não executado nesta atualização.
