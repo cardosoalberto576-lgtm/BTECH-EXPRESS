@@ -26,3 +26,6 @@ Novo início e painel do motorista, disponibilidade online/offline validada no s
 
 ## 4.1 — pedido de passageiro simplificado
 Destino (cidade/localidade) e GPS obrigatório; origem aproximada vem do perfil ou rota selecionada e não é geocodificada. Passageiros e horário ficam em opções recolhidas, com padrão de 1 passageiro e saída assim que possível. O motorista aceita a solicitação, vê o ponto GPS, propõe o valor total e o cliente confirma ou cancela. Para pedidos novos, a confirmação é exigida antes do embarque. A taxa da plataforma permanece separada, com as três primeiras solicitações gratuitas e R$ 1,50 após a promoção. Encomendas mantêm formulário próprio. Migração 4.1 ainda não aplicada em banco real; projeto novo usa schema.sql completo; projeto 4.0 usa migration-4.1.sql. Não há cobrança automática nem rastreamento ao vivo.
+
+## 4.2 — GPS primeiro
+Solicitação de passageiros: GPS, modalidade (lotação ou particular), destino e número de passageiros. Sem endereço de embarque manual, destino duplicado, preço informado pelo cliente, observações ou horário livre. Lotações anunciadas mantêm seu horário de saída. Atualização do cache para 4.2. Não exige nova migração além da 4.1.
