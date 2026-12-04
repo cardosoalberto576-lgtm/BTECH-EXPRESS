@@ -97,3 +97,6 @@ Motorista aprovado pode iniciar lotação com pelo menos um passageiro embarcado
 
 ## 5.11 beta — seleção de localidades e embarque simplificado
 Listas de localidades em origem/destino de anúncio, filtro de lotação e corrida particular, principais localidades primeiro. Motorista confirma embarque diretamente, sem PIN; mantém aprovação, vínculo ao pedido e confirmação de valor. Códigos históricos preservados e novos códigos não gerados. A confirmação unilateral reduz a proteção contra embarque indevido; conferir placa e motorista. Aplicar migration-5.11.sql ao banco existente. Atualizar aplicativos antigos antes de novos embarques. Sem exclusão de dados.
+
+## 5.12 beta — localidades de lotação
+Origem e destino de novos anúncios e filtros de lotação limitados a Macapá, Santana, Mazagão, Anauerapucu e Mazagão Velho. Corrida particular mantém lista ampla anterior. Registros antigos preservados, sem migração de banco. Atualização de cache.
