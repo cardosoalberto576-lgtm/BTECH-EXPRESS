@@ -1,0 +1,2 @@
+# Cadastro de motoristas 5.21 beta
+Etapas: perfil e rotas; selfie, CNH frente e verso, CRLV e foto do veículo; análise administrativa. Documentação privada (titular e administração), sem URLs públicas, com bloqueio de edição durante análise. A aprovação de novos motoristas exige cinco arquivos no servidor. Conferência humana, sem validação automática com Detran ou biometria. Autorizações anteriores permanecem válidas até revisão; antes do lançamento comercial, revisar política de retenção, privacidade, requisitos de transporte e testar envio/visualização em celular.
