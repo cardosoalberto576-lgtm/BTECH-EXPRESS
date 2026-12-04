@@ -41,7 +41,10 @@ Deno.serve(async(req)=>{
  if(body.action==="dispatch"||body.action==="health"){
  const allowed=await rpc("express_push_consume_ticket",{p_token:req.headers.get("X-VemRumo-Dispatch")||""});
  if(allowed!==true)return json({error:"Acesso negado."},403);
- if(body.action==="health"){const v=await getVapid();return json({vapidReady:typeof v.publicKey==="string"&&un64(v.publicKey).length===65,mapsKeyConfigured:!!Deno.env.get("GOOGLE_MAPS_API_KEY")})}
+ if(body.action==="health"){const v=await getVapid();const key=Deno.env.get("ORS_API_KEY")?.trim();let routeStatus=0,geocodeStatus=0,distanceMeters=null,geocodeMatches=0;
+ if(key&&body.testMaps===true){try{const r=await fetch("https://api.heigit.org/openrouteservice/v2/directions/driving-car",{method:"POST",headers:{Authorization:key,"Content-Type":"application/json"},body:JSON.stringify({coordinates:[[-51.28489,-0.11088],[-51.28371,-0.11747]],radiuses:[250,250]}),signal:AbortSignal.timeout(12000)});routeStatus=r.status;if(r.ok)distanceMeters=Math.round((await r.json()).routes?.[0]?.summary?.distance)||null}catch{}
+ try{const params=new URLSearchParams({text:"Rua Veiga Cabral, Mazagão, Amapá, Brasil","boundary.country":"BRA","boundary.rect.min_lon":"-51.3239","boundary.rect.max_lon":"-51.2539","boundary.rect.min_lat":"-0.15","boundary.rect.max_lat":"-0.08",size:"8"});const r=await fetch("https://api.heigit.org/pelias/v1/search?"+params,{headers:{Authorization:key},signal:AbortSignal.timeout(12000)});geocodeStatus=r.status;if(r.ok)geocodeMatches=((await r.json()).features||[]).filter((x:any)=>JSON.stringify(x.properties).toLowerCase().includes("veiga")).length}catch{}}
+ return json({vapidReady:typeof v.publicKey==="string"&&un64(v.publicKey).length===65,orsKeyConfigured:!!key,routeStatus,geocodeStatus,distanceMeters,geocodeMatches})}
  const jobs=await rpc("express_push_take",{});if(!jobs?.length)return json({sent:0});
  const v=await getVapid();let sent=0;
  for(let i=0;i<jobs.length;i+=10)await Promise.allSettled(jobs.slice(i,i+10).map(async(j:any)=>{
