@@ -47,3 +47,6 @@ Código de embarque de quatro dígitos, cinco tentativas e desbloqueio administr
 
 ## 5.1 beta — Corridas dentro de Mazagão e destinos compartilhados
 Card próprio no início, GPS, endereço livre, confirmação de que embarque e destino ficam na cidade (sem geofencing automático). Preço negociado e PIN mantidos. Web Share Target POST para PWA Android instalado; serviço transfere texto/URL via fragmento local, removido ao abrir. Links curtos exigem endereço manual. Sem parceria da aba de transportes do Maps. Teste em Android real pendente.
+
+## 5.2 beta — fechamento de testes
+Corrige restauração de formulário particular após erro de envio; importa compartilhamento recebido com aplicativo já aberto; desativa instruções de cobrança Pix e confirmação de recebimento pelo painel beta. Taxas internas continuam sendo geradas como registros de teste; não cobrar ou reconciliar esses registros na produção. Antes de ativar pagamentos, separar e dispensar registros beta, revisar a regra das três gratuidades, implementar consentimento e cobrança segura no servidor, testar em ambiente autorizado. Sem cobrança automática.
