@@ -1,0 +1,3 @@
+# Cadastro simplificado — 5.22 beta
+Durante o beta, o envio de selfie, CNH, CRLV e foto do veículo fica desativado. A foto de perfil separada continua opcional. O administrador autoriza motoristas individualmente; aprovações beta são registradas separadamente em express_driver_beta_approvals, sem marcar documentação verificada.
+Para reativar a verificação no lançamento: desligar beta_without_documents, restaurar EXECUTE de express_review_begin e express_review_submit para authenticated, restaurar as telas de documentos e revisar/revogar autorizações beta e anteriores sem verificação antes de liberar operação comercial. A aprovação normal por documentos permanece disponível no servidor. Nenhum arquivo existente foi excluído. Cobrança automática não foi alterada.
