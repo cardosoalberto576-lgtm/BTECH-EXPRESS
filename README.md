@@ -91,3 +91,6 @@ Logo VemRumo gerada para a marca, otimizada em WebP 192×192 e utilizada no cabe
 
 ### 5.9 beta.3 — envio de viagens
 Avisos de validação e falhas da rede aparecem dentro dos formulários, mensagens do servidor preservadas, botões exibem progresso e evitam envio repetido. Publicação de lotação continua exigindo perfil e aprovação de motorista. Sem alteração no banco, nas permissões ou nos registros existentes. Testes reais em dispositivos pendentes.
+
+## 5.10 beta — saída com vagas livres
+Motorista aprovado pode iniciar lotação com pelo menos um passageiro embarcado com preço e PIN confirmados, sem exigir capacidade completa. Reservas ativas ainda pendentes precisam ser resolvidas antes de sair; novas reservas bloqueadas após saída. Aplica migration-5.10.sql ao projeto existente. Sem exclusão de registros ou cobrança. Testes reais pendentes.
