@@ -85,3 +85,6 @@ A distribuição continua pelo mesmo endereço GitHub Pages. O service worker pr
 
 ## 5.9 beta — VemRumo
 Nova marca visível no título, telas, convites e manifesto de instalação. Slogan: Seu destino começa aqui. Mantidos repositório, endereço de hospedagem, start_url, escopo, chaves locais, login e tabelas do banco; nenhuma migração ou cobrança. Ícone de mobilidade existente preservado. O nome na tela inicial de instalações antigas pode depender do navegador e não mudar imediatamente. Sete testes simulados de regressão aprovados; validar em dispositivos reais. Disponibilidade jurídica da marca pendente.
+
+### 5.9 beta.2 — imagem da marca
+Logo VemRumo gerada para a marca, otimizada em WebP 192×192 e utilizada no cabeçalho, login e manifesto. SVG compatível com caminhos existentes incorpora a mesma imagem. Ilustração de mobilidade do início preservada. Cache atualizado; armazenamento, login e banco intactos. O ícone instalado pode depender da atualização do navegador.

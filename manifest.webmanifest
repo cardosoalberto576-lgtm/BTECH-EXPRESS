@@ -8,6 +8,12 @@
   "theme_color": "#101d35",
   "icons": [
     {
+      "src": "vemrumo-icon.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
       "src": "icon-mobility.svg",
       "sizes": "any",
       "type": "image/svg+xml",
