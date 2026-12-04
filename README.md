@@ -50,3 +50,6 @@ Card próprio no início, GPS, endereço livre, confirmação de que embarque e 
 
 ## 5.2 beta — fechamento de testes
 Corrige restauração de formulário particular após erro de envio; importa compartilhamento recebido com aplicativo já aberto; desativa instruções de cobrança Pix e confirmação de recebimento pelo painel beta. Taxas internas continuam sendo geradas como registros de teste; não cobrar ou reconciliar esses registros na produção. Antes de ativar pagamentos, separar e dispensar registros beta, revisar a regra das três gratuidades, implementar consentimento e cobrança segura no servidor, testar em ambiente autorizado. Sem cobrança automática.
+
+## 5.3 beta — Entrada e cadastro
+Tela de boas-vindas para usuários sem sessão, formulários separados de login e cadastro por e-mail, mostrar senha, recuperação, completar perfil e botão OAuth Google. Requer configurar Google Auth Platform (cliente web, origem https://cardosoalberto576-lgtm.github.io e callback https://bchwdvwmzmovwxtnwhsj.supabase.co/auth/v1/callback) e provedor Google no Supabase. Site URL e Redirect URLs devem incluir https://cardosoalberto576-lgtm.github.io/BTECH-EXPRESS/. Não armazenar segredo OAuth no GitHub. Google não habilitado nesta alteração. Login por e-mail preservado. Sem mudança em privilégios administrativos ou pagamentos.
