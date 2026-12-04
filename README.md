@@ -106,3 +106,6 @@ Campo de nome editável, preenchido inicialmente pelo perfil, validação de nom
 
 ## 5.14 beta — autorização administrativa obrigatória
 Motoristas e motoboys aguardam aprovação para ficar online, anunciar viagens/encomendas, aceitar pedidos e executar ações de motorista. Permissões conferidas no servidor e na interface. Aprovação e revogação exclusivas da administração; dados existentes preservados. Aplicar migration-5.14.sql. Modo demonstração não opera na rede.
+
+## 5.15 beta — link direto de lotação
+Compartilhamentos incluem ?lotacao=ID. O link abre somente a viagem correspondente depois de login e cadastro, preservando a intenção por até 24 horas no mesmo navegador; não reserva automaticamente. Viagens indisponíveis, iniciadas ou lotadas não oferecem reserva. Sem mudanças no banco. Login em outro navegador pode exigir reabrir o link original. Validar em Android/iOS e WhatsApp antes do lançamento.
