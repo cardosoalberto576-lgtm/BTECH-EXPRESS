@@ -35,3 +35,6 @@ Solicitação de passageiros: GPS, modalidade (lotação ou particular), destino
 
 ## 4.4 — WhatsApp e propriedade do projeto
 Importação voluntária por copiar e colar; interpretação local por regras de cidades, horários e vagas; revisão e confirmação pelo próprio passageiro/motorista antes de publicar. Não lê grupos automaticamente, não utiliza API do WhatsApp nem envia a mensagem original ao banco. Compartilhamento de anúncios pelo seletor do aparelho (ou cópia). Horários e vagas devem ser revisados. Consulte DIREITOS.txt. Repositório público permite visualização e forks; migrar para hospedagem compatível antes de torná-lo privado. Registro INPI e vinculação do administrador único ainda pendentes.
+
+## 4.6 — Encomendas simplificadas
+GPS primeiro; destino e endereço de entrega; descrição do objeto. Sem frete oferecido, horário livre ou observações. Retirada em fornecedor mantém endereço cadastrado. Motorista propõe frete e cliente confirma; Uber externo não usa esse fluxo. Sem taxa BTECH nas encomendas. Destaque para importação do WhatsApp e avisos de novo valor. Pagamentos automáticos não habilitados. Migração 4.6 aplicada no banco do projeto.
