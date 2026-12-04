@@ -116,3 +116,6 @@ Comissão inicial de 7% sobre o valor total da reserva de passageiros (todos os 
 
 ## 5.23 beta — mapa e GPS de viagem
 Leaflet 1.9.4 / OpenStreetMap e Edge Function live-trip-route usando ORS_API_KEY existente. GPS opt-in em primeiro plano, escopo por corrida/lotação, atualização a cada 5 s, posição expira após 90 s. RLS restringe participantes, trigger elimina posição ao terminar. Endereços não localizados não recebem ETA; centro de cidade aproximado sinalizado. Ordenação por proximidade, não otimização viária global. Google Maps permanece. Sem cobrança. Testar em aparelhos reais.
+
+## 5.24 beta — GPS em navegação e fila de corridas
+Ao iniciar a lotação ou embarcar em corrida particular/urbana, abre o mapa com acompanhamento do GPS. O motorista pode alternar visão geral e seguir GPS. Lotação em andamento recebe pedidos até a capacidade original (vagas consumidas por viagens concluídas não são reabertas), enquanto houver passageiro aceito/embarcado e a data da rota for a atual. Pedidos de outras corridas podem ser aceitos para depois sem interromper o GPS atual. Novos pedidos no mapa e push existentes. Não há reserva automática nem cobrança. Testar em aparelhos reais.
