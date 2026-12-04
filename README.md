@@ -62,3 +62,6 @@ Login por e-mail, Google e sessões existentes abrem a aba Início (painel inici
 
 ## 5.6 beta — escolha inicial de perfil
 Contas com perfil incompleto veem na tela Início dois botões: Sou passageiro ou Sou motorista. Cadastro simplificado por modalidade, nome Google preenchido quando disponível; motorista informa veículo e placa e continua sujeito à aprovação existente. Perfis completos mantêm o acesso habitual. Sem mudanças no banco, OAuth ou privilégios.
+
+## 5.7 beta — cadastro apenas no primeiro acesso
+Oculta seleção inicial após perfil completo salvo na nuvem, inclusive em novos acessos. Administrador não vê seleção inicial; aguarda sincronização antes de exibir cadastro. Remove botão redundante Sou motorista da home; edição do perfil permanece em Conta. Sem alteração de permissões ou pagamentos.
