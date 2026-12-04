@@ -103,3 +103,6 @@ Origem e destino de novos anúncios e filtros de lotação limitados a Macapá, 
 
 ## 5.13 beta — nome do motorista no anúncio
 Campo de nome editável, preenchido inicialmente pelo perfil, validação de nome e exibição explícita no cartão e mensagem compartilhada. Sem alteração de cadastro, autenticação ou banco. Compartilhamento mantém o seletor nativo existente.
+
+## 5.14 beta — autorização administrativa obrigatória
+Motoristas e motoboys aguardam aprovação para ficar online, anunciar viagens/encomendas, aceitar pedidos e executar ações de motorista. Permissões conferidas no servidor e na interface. Aprovação e revogação exclusivas da administração; dados existentes preservados. Aplicar migration-5.14.sql. Modo demonstração não opera na rede.
