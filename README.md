@@ -131,3 +131,6 @@ Repetição de corrida preserva veículo e destino, lotações sem carro confirm
 
 ## 5.28 beta — identidade BIVAI
 Marca definitiva BIVAI, slogan Chamou, chegou!, nova paleta, ícones PNG 192/512 e SVG, login, abertura, painel administrativo, compartilhamento, avisos e material promocional. Endereço HTTPS, OAuth, escopo PWA, chave local e protocolo de compartilhamento permanecem compatíveis. Sem alteração de dados, preços ou integrações. Ícones antigos podem permanecer no launcher até atualização pelo sistema ou reinstalação do atalho.
+
+## 5.29 beta — navegação em tela cheia e conexão instável
+Mapa ocupa a janela inteira com painel inferior retrátil. GPS local permanece ativo durante queda de rede; última rota da etapa atual permanece no motorista e estimativas são sinalizadas como antigas. Passageiro não recebe posição sem rede. Requisições têm limite de espera e reconexão automática; sem gravações offline ou repetição automática de ações financeiras. Cache do shell e dependências, sem cache de dados privados ou mapas externos. Ícone antigo do launcher pode exigir reinstalar pelo Chrome sem limpar dados. Testar em celulares reais e perda de conexão.
