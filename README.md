@@ -113,3 +113,6 @@ Compartilhamentos incluem ?lotacao=ID. O link abre somente a viagem corresponden
 
 ## 5.16 beta — comissão percentual
 Comissão inicial de 7% sobre o valor total da reserva de passageiros (todos os lugares reservados) ou corrida fechada/urbana. O motorista informa o total do serviço; o valor líquido previsto desconta a comissão, sem cobrança real na beta. Encomendas permanecem sem taxa. O percentual é editável pelo administrador em Financeiro e é registrado ao confirmar o preço; não altera históricos. Novos registros são dispensados (waived), não cobrados. A migração foi aplicada ao banco do projeto; cálculos de R$ 20 e R$ 200 verificados. Antes da operação comercial, validar fluxo real entre contas, pagamentos e consentimento; não cobrar registros beta. Projetos existentes: migration-5.16.sql; projetos novos: schema.sql completo.
+
+## 5.23 beta — mapa e GPS de viagem
+Leaflet 1.9.4 / OpenStreetMap e Edge Function live-trip-route usando ORS_API_KEY existente. GPS opt-in em primeiro plano, escopo por corrida/lotação, atualização a cada 5 s, posição expira após 90 s. RLS restringe participantes, trigger elimina posição ao terminar. Endereços não localizados não recebem ETA; centro de cidade aproximado sinalizado. Ordenação por proximidade, não otimização viária global. Google Maps permanece. Sem cobrança. Testar em aparelhos reais.
