@@ -100,3 +100,6 @@ Listas de localidades em origem/destino de anúncio, filtro de lotação e corri
 
 ## 5.12 beta — localidades de lotação
 Origem e destino de novos anúncios e filtros de lotação limitados a Macapá, Santana, Mazagão, Anauerapucu e Mazagão Velho. Corrida particular mantém lista ampla anterior. Registros antigos preservados, sem migração de banco. Atualização de cache.
+
+## 5.13 beta — nome do motorista no anúncio
+Campo de nome editável, preenchido inicialmente pelo perfil, validação de nome e exibição explícita no cartão e mensagem compartilhada. Sem alteração de cadastro, autenticação ou banco. Compartilhamento mantém o seletor nativo existente.
