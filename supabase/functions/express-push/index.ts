@@ -38,9 +38,10 @@ Deno.serve(async(req)=>{
  if(req.method!=="POST")return json({error:"Método inválido."},405);
  try{
  const body=await req.json();
- if(body.action==="dispatch"){
- const secret=await rpc("express_push_secret",{p_name:"vemrumo_push_dispatch"});
- if(!secret||!equal(req.headers.get("X-VemRumo-Dispatch")||"",secret))return json({error:"Acesso negado."},403);
+ if(body.action==="dispatch"||body.action==="health"){
+ const allowed=await rpc("express_push_consume_ticket",{p_token:req.headers.get("X-VemRumo-Dispatch")||""});
+ if(allowed!==true)return json({error:"Acesso negado."},403);
+ if(body.action==="health"){const v=await getVapid();return json({vapidReady:typeof v.publicKey==="string"&&un64(v.publicKey).length===65,mapsKeyConfigured:!!Deno.env.get("GOOGLE_MAPS_API_KEY")})}
  const jobs=await rpc("express_push_take",{});if(!jobs?.length)return json({sent:0});
  const v=await getVapid();let sent=0;
  for(let i=0;i<jobs.length;i+=10)await Promise.allSettled(jobs.slice(i,i+10).map(async(j:any)=>{
