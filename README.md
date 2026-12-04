@@ -65,3 +65,17 @@ Contas com perfil incompleto veem na tela Início dois botões: Sou passageiro o
 
 ## 5.7 beta — cadastro apenas no primeiro acesso
 Oculta seleção inicial após perfil completo salvo na nuvem, inclusive em novos acessos. Administrador não vê seleção inicial; aguarda sincronização antes de exibir cadastro. Remove botão redundante Sou motorista da home; edição do perfil permanece em Conta. Sem alteração de permissões ou pagamentos.
+
+
+## 5.8 beta — testes de família (ramificação de revisão)
+Protege a sincronização contra respostas antigas de uma sessão encerrada ou trocada; evita mensagem de sucesso quando a rede falha e espera sincronização anterior antes de atualizar a tela após salvar perfil. Sem migração SQL, alteração de privilégios ou cobrança. Cache da interface atualizado; não altera dados persistidos. Sete testes simulados passaram (cadastro novo/completo, administrador, espera de sincronização, contagem de lotação, sessão encerrada e erro de sessão anterior). Reproduzir com `node tests/beta-5.8.cjs`. Não substituem testes reais em aparelhos nem validação das políticas e RPCs do banco.
+
+### Roteiro de teste familiar
+Use contas próprias de teste, sem dados de terceiros, sem pagamentos e sem deslocamento real obrigatório. Não apagar cadastros ou registros já existentes.
+1. Passageiro e motorista: entrar com Google em aparelhos separados, completar perfis, sair e entrar novamente. Verificar início, ausência de seleção de cadastro depois de salvo e isolamento do painel administrativo. Administrador verifica aprovação manual do motorista.
+2. Motorista aprovado anuncia uma lotação de duas vagas. Uma conta de passageiro reserva uma vaga; confirmar o preço de teste. Verificar que não pode iniciar antes de todos os embarques. Outra conta reserva a segunda vaga; verificar que uma terceira reserva é rejeitada, inclusive quando duas reservas competem pela última vaga.
+3. Confirmar valores e códigos de embarque individualmente; só depois dos dois embarques a saída deve ficar habilitada. Testar código incorreto sem exceder o limite, cancelamento antes de embarque e atualização de vagas.
+4. Testar corrida particular, urbana e encomenda separadamente, com consentimento de GPS e preço de teste. Não confirmar viagem real nem cobrar.
+5. Alternar conexão, atualizar dados, sair durante atualização e entrar com outra conta; verificar que nenhum perfil anterior reaparece. Conferir avisos internos com app aberto.
+6. Registrar horário, aparelho, perfil, versão, passos, resultado esperado e ocorrido; ocultar telefones, localização exata e códigos em capturas.
+7. Antes do lançamento: validar segurança/RLS e concorrência em banco de teste, segregação das taxas beta, pagamento em sandbox e webhook verificado, notificações opt-in, rastreamento com consentimento e acesso restrito, revisão das exigências legais locais.
