@@ -1,4 +1,4 @@
-# BTECH Express 3.0 — piloto
+# VemRumo — piloto (anteriormente BTECH Express)
 Central de fornecedores, encomendas, corridas fechadas de passageiros, lotações com vagas e GPS de embarque sob autorização. Redirecionamento ao Uber Envios apenas para encomendas. Não há catálogo nem entrega pelo fornecedor.
 
 ## Publicação
@@ -82,3 +82,6 @@ Use contas próprias de teste, sem dados de terceiros, sem pagamentos e sem desl
 
 ### Atualizações dos aplicativos instalados
 A distribuição continua pelo mesmo endereço GitHub Pages. O service worker prioriza a rede; ao abrir uma nova sessão online, a versão publicada é obtida automaticamente. Quando o aplicativo permanece aberto, a interface verifica uma nova versão ao voltar ao foco, recuperar a conexão e a cada três minutos, exibindo aviso com opção de atualizar. Não força recarregamento durante uso; bloqueia atualização manual enquanto formulário, rascunho, sincronização ou envio estiverem ativos. Não limpa armazenamento local nem dados do Supabase. Na publicação de cada versão, atualizar também o identificador `meta[name="btech-build"]` no index.html e o nome CACHE no sw.js; publicar ambos juntos. Alterações somente na ramificação de desenvolvimento não chegam aos usuários até publicação no main. A entrega depende de conexão, do GitHub Pages e do navegador; aparelhos com versão anterior precisam reabrir o app online uma vez para obter o novo mecanismo. Testes de interface instalada em Android/iOS ainda pendentes.
+
+## 5.9 beta — VemRumo
+Nova marca visível no título, telas, convites e manifesto de instalação. Slogan: Seu destino começa aqui. Mantidos repositório, endereço de hospedagem, start_url, escopo, chaves locais, login e tabelas do banco; nenhuma migração ou cobrança. Ícone de mobilidade existente preservado. O nome na tela inicial de instalações antigas pode depender do navegador e não mudar imediatamente. Sete testes simulados de regressão aprovados; validar em dispositivos reais. Disponibilidade jurídica da marca pendente.
