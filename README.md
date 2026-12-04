@@ -88,3 +88,6 @@ Nova marca visível no título, telas, convites e manifesto de instalação. Slo
 
 ### 5.9 beta.2 — imagem da marca
 Logo VemRumo gerada para a marca, otimizada em WebP 192×192 e utilizada no cabeçalho, login e manifesto. SVG compatível com caminhos existentes incorpora a mesma imagem. Ilustração de mobilidade do início preservada. Cache atualizado; armazenamento, login e banco intactos. O ícone instalado pode depender da atualização do navegador.
+
+### 5.9 beta.3 — envio de viagens
+Avisos de validação e falhas da rede aparecem dentro dos formulários, mensagens do servidor preservadas, botões exibem progresso e evitam envio repetido. Publicação de lotação continua exigindo perfil e aprovação de motorista. Sem alteração no banco, nas permissões ou nos registros existentes. Testes reais em dispositivos pendentes.
