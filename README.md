@@ -56,3 +56,6 @@ Tela de boas-vindas para usuários sem sessão, formulários separados de login 
 
 ## 5.4 beta — lotação coletiva
 Motorista anuncia 2–20 lugares (0 para encomendas). Passageiros reservam uma viagem publicada. Contador agregado de reservados/confirmados/embarcados, limite de reservas no banco, partida separada e condicionada a todos os lugares embarcados com código. Horário é previsão, novas reservas no dia anunciado. Pedido individual de lotação sem rota não inicia. Corridas particulares e urbanas preservadas. Teste real entre contas ainda necessário; desistência após embarque exige suporte. Sem mudanças em pagamentos.
+
+## 5.5 beta — início após autenticação
+Login por e-mail, Google e sessões existentes abrem a aba Início (painel inicial para motorista). Perfil incompleto recebe aviso com botão para completar dados, sem abrir Conta automaticamente. Salvar perfil retorna ao Início. Sem mudanças no banco ou nas permissões.
