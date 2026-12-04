@@ -373,3 +373,68 @@ drop trigger if exists express_fare_guard_trigger on public.express_deliveries;
 create trigger express_fare_guard_trigger before update of state on public.express_deliveries for each row execute function public.express_fare_guard();
 revoke all on function public.express_quote_fare(text,numeric),public.express_confirm_fare(text,numeric),public.express_fare_guard() from public,anon,authenticated;
 grant execute on function public.express_quote_fare(text,numeric),public.express_confirm_fare(text,numeric) to authenticated;
+
+-- 5.0 launch safety
+
+create table if not exists public.express_boarding_codes(request_id text primary key references public.express_deliveries(id) on delete cascade,code text not null check(code ~ '^[0-9]{4}$'), attempts integer not null default 0,verified boolean not null default false);
+alter table public.express_boarding_codes enable row level security;
+revoke all on public.express_boarding_codes from public,anon,authenticated;
+grant select(request_id,code,verified) on public.express_boarding_codes to authenticated;
+create policy boarding_owner on public.express_boarding_codes for select to authenticated using(exists(select 1 from public.express_deliveries d where d.id=request_id and d.owner_id=auth.uid() and d.state='accepted'));
+create or replace function public.express_boarding_create() returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+if new.data->>'kind'='passenger' then insert into public.express_boarding_codes(request_id,code) values(new.id,lpad(floor(random()*10000)::int::text,4,'0')) on conflict do nothing; end if;
+return new; end;$$;
+create trigger express_boarding_create_trigger after insert on public.express_deliveries for each row execute function public.express_boarding_create();
+create or replace function public.express_boarding_guard() returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+if new.state='picked' and old.state='accepted' and exists(select 1 from public.express_boarding_codes c where c.request_id=new.id and not c.verified) then raise exception 'Confirme o código de embarque'; end if;
+return new; end;$$;
+create trigger express_boarding_guard_trigger before update of state on public.express_deliveries for each row execute function public.express_boarding_guard();
+create or replace function public.express_board(p_id text,p_code text) returns text language plpgsql security definer set search_path=public,pg_temp as $$
+declare d public.express_deliveries%rowtype; c public.express_boarding_codes%rowtype;
+begin
+if auth.uid() is null then raise exception 'Entre na sua conta'; end if;
+select * into d from public.express_deliveries where id=p_id and driver_id=auth.uid() and state='accepted' and data->>'kind'='passenger' for update;
+if not found or coalesce(d.data->>'fareConfirmed','false')<>'true' then return 'Pedido indisponível ou valor ainda não confirmado'; end if;
+select * into c from public.express_boarding_codes where request_id=p_id for update;
+if not found then return 'Código indisponível para pedido antigo'; end if;
+if c.attempts>=5 then return 'Código bloqueado. Procure o suporte.'; end if;
+if p_code is null or p_code<>c.code then update public.express_boarding_codes set attempts=attempts+1 where request_id=p_id; return 'Código incorreto. Restam '||(4-c.attempts)::text||' tentativas.'; end if;
+update public.express_boarding_codes set verified=true where request_id=p_id;
+update public.express_deliveries set state='picked' where id=p_id;
+return 'OK';
+end;$$;
+create or replace function public.express_reset_boarding(p_id text) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+if not exists(select 1 from public.express_admins where id=auth.uid()) then raise exception 'Acesso exclusivo da administração'; end if;
+update public.express_boarding_codes set attempts=0,code=lpad(floor(random()*10000)::int::text,4,'0') where request_id=p_id and not verified and exists(select 1 from public.express_deliveries d where d.id=p_id and state='accepted');
+if not found then raise exception 'Pedido indisponível'; end if; end;$$;
+create table if not exists public.express_support(id uuid primary key default gen_random_uuid(),owner_id uuid not null references auth.users on delete cascade default auth.uid(),message text not null check(length(trim(message)) between 10 and 1000),status text not null default 'open' check(status in ('open','resolved')),created_at timestamptz not null default now());
+alter table public.express_support enable row level security;
+revoke all on public.express_support from public,anon,authenticated;
+grant select,insert(message),update(status) on public.express_support to authenticated;
+create policy support_read on public.express_support for select to authenticated using(owner_id=auth.uid() or exists(select 1 from public.express_admins where id=auth.uid()));
+create policy support_insert on public.express_support for insert to authenticated with check(owner_id=auth.uid() and status='open');
+create policy support_admin_update on public.express_support for update to authenticated using(exists(select 1 from public.express_admins where id=auth.uid())) with check(exists(select 1 from public.express_admins where id=auth.uid()));
+create or replace function public.express_admin_summary() returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+if not exists(select 1 from public.express_admins where id=auth.uid()) then raise exception 'Acesso exclusivo da administração'; end if;
+return jsonb_build_object('users',(select count(*) from auth.users),'drivers',(select count(*) from public.express_drivers),'requests',(select count(*) from public.express_deliveries),'completed',(select count(*) from public.express_deliveries where state='delivered'),'cancelled',(select count(*) from public.express_deliveries where state='cancelled'),'paid_cents',(select coalesce(sum(amount_cents),0) from public.express_trip_fees where status='paid'),'pending_cents',(select coalesce(sum(amount_cents),0) from public.express_trip_fees where status='pending'),'support',(select count(*) from public.express_support where status='open'));
+end;$$;
+create table if not exists public.express_presence(id uuid primary key references auth.users on delete cascade,seen_at timestamptz not null default now());
+alter table public.express_presence enable row level security;
+revoke all on public.express_presence from public,anon,authenticated;
+create or replace function public.express_heartbeat() returns void language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+if auth.uid() is null then raise exception 'Entre na sua conta'; end if;
+if exists(select 1 from public.express_profiles p join public.express_drivers d on d.id=p.id where p.id=auth.uid() and p.data->>'role'='motorista' and p.data->>'online'='true') then
+insert into public.express_presence(id,seen_at) values(auth.uid(),now()) on conflict(id) do update set seen_at=excluded.seen_at;
+else delete from public.express_presence where id=auth.uid(); end if;end;$$;
+create or replace function public.express_driver_counts() returns table(city text,total bigint) language sql stable security definer set search_path=public,pg_temp as $$
+select left(p.data->>'city',80),count(*) from public.express_profiles p join public.express_drivers d on d.id=p.id join public.express_presence h on h.id=p.id where auth.uid() is not null and p.data->>'role'='motorista' and p.data->>'online'='true' and h.seen_at>now()-interval '2 minutes' and coalesce(p.data->>'city','')<>'' group by 1
+$$;
+revoke all on function public.express_boarding_create(),public.express_boarding_guard(),public.express_board(text,text),public.express_reset_boarding(text),public.express_admin_summary(),public.express_heartbeat(),public.express_driver_counts() from public,anon,authenticated;
+grant execute on function public.express_board(text,text),public.express_reset_boarding(text),public.express_admin_summary(),public.express_heartbeat(),public.express_driver_counts() to authenticated;
+-- Block access to platform's auto-RLS helper from clients if present.
+do $$ begin if to_regprocedure('public.rls_auto_enable()') is not null then execute 'revoke execute on function public.rls_auto_enable() from public,anon,authenticated'; end if; end $$;
