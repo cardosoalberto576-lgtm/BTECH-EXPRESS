@@ -1,6 +1,6 @@
 {
-  "name": "BTECH EXPRESS",
-  "short_name": "BTECH Express",
+  "name": "VemRumo",
+  "short_name": "VemRumo",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -23,5 +23,6 @@
       "text": "text",
       "url": "url"
     }
-  }
+  },
+  "description": "Seu destino começa aqui. Viagens e entregas."
 }
