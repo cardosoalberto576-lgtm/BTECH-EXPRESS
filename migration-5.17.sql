@@ -90,4 +90,32 @@ begin
  end if;
  return new;
 end;$$;
+-- Corrige colisão entre variável de linha e alias SQL na aceitação.
+CREATE OR REPLACE FUNCTION public.express_claim(p_id text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare pr jsonb; d public.express_deliveries%rowtype; r public.express_routes%rowtype; reserved integer; rid text;
+begin
+if auth.uid() is null or not exists(select 1 from public.express_drivers approved join public.express_profiles p on p.id=approved.id where approved.id=auth.uid() and p.data->>'role'='motorista') then raise exception 'Motorista ainda não autorizado pela administração'; end if;
+select data into pr from public.express_profiles where id=auth.uid() and data->>'role'='motorista';
+if coalesce(pr->>'name','')='' or coalesce(pr->>'phone','')='' then raise exception 'Perfil de motorista necessário'; end if;
+select * into d from public.express_deliveries where id=p_id and state='open' and owner_id<>auth.uid() for update;
+if not found then raise exception 'Corrida indisponível'; end if;
+rid:=coalesce(d.data->>'routeId','');
+if d.data->>'kind'='passenger' and d.data->>'type'='lotacao' and rid='' then raise exception 'Solicite vaga em uma lotação publicada'; end if;
+if d.data->>'kind'='passenger' and not exists(select 1 from public.express_drivers where id=auth.uid()) then raise exception 'Motorista ainda não aprovado'; end if;
+if rid<>'' then
+select * into r from public.express_routes where id=rid and owner_id=auth.uid() for update;
+if not found then raise exception 'Viagem não disponível para este motorista'; end if;
+if exists(select 1 from public.express_route_departures where route_id=rid) then raise exception 'Lotação já saiu'; end if;
+if d.data->>'kind'='passenger' then
+select coalesce(sum((data->>'seats')::integer),0) into reserved from public.express_deliveries where data->>'routeId'=rid and data->>'kind'='passenger' and state in ('accepted','picked','delivered');
+if reserved+(d.data->>'seats')::integer>coalesce((r.data->>'seats')::integer,0) then raise exception 'Não há vagas suficientes'; end if;
+end if;
+end if;
+update public.express_deliveries set state='accepted',driver_id=auth.uid(),driver_name=pr->>'name',driver_phone=pr->>'phone',driver_vehicle=pr->>'vehicle',driver_plate=pr->>'plate' where id=p_id;
+end;$function$;
 commit;
