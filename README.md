@@ -38,3 +38,6 @@ Importação voluntária por copiar e colar; interpretação local por regras de
 
 ## 4.6 — Encomendas simplificadas
 GPS primeiro; destino e endereço de entrega; descrição do objeto. Sem frete oferecido, horário livre ou observações. Retirada em fornecedor mantém endereço cadastrado. Motorista propõe frete e cliente confirma; Uber externo não usa esse fluxo. Sem taxa BTECH nas encomendas. Destaque para importação do WhatsApp e avisos de novo valor. Pagamentos automáticos não habilitados. Migração 4.6 aplicada no banco do projeto.
+
+## 4.7 — Corridas particulares em todo o Amapá
+Seleção de origem e destino entre os 16 municípios do Amapá e Anauerapucu (Santana), inclusive viagens dentro do mesmo município. GPS obrigatório no embarque. Preço negociado diretamente, informado pelo motorista e confirmado pelo cliente; taxa da plataforma separada. Não representa garantia de motorista disponível, trajeto viável ou autorização de transporte. Nenhuma alteração nas cobranças. Lista de localidades também utilizada na interpretação de mensagens.
