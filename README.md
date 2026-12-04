@@ -109,3 +109,7 @@ Motoristas e motoboys aguardam aprovação para ficar online, anunciar viagens/e
 
 ## 5.15 beta — link direto de lotação
 Compartilhamentos incluem ?lotacao=ID. O link abre somente a viagem correspondente depois de login e cadastro, preservando a intenção por até 24 horas no mesmo navegador; não reserva automaticamente. Viagens indisponíveis, iniciadas ou lotadas não oferecem reserva. Sem mudanças no banco. Login em outro navegador pode exigir reabrir o link original. Validar em Android/iOS e WhatsApp antes do lançamento.
+
+
+## 5.16 beta — comissão percentual
+Comissão inicial de 7% sobre o valor total da reserva de passageiros (todos os lugares reservados) ou corrida fechada/urbana. O motorista informa o total do serviço; o valor líquido previsto desconta a comissão, sem cobrança real na beta. Encomendas permanecem sem taxa. O percentual é editável pelo administrador em Financeiro e é registrado ao confirmar o preço; não altera históricos. Novos registros são dispensados (waived), não cobrados. A migração foi aplicada ao banco do projeto; cálculos de R$ 20 e R$ 200 verificados. Antes da operação comercial, validar fluxo real entre contas, pagamentos e consentimento; não cobrar registros beta. Projetos existentes: migration-5.16.sql; projetos novos: schema.sql completo.
