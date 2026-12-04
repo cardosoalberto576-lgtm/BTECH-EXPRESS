@@ -122,3 +122,6 @@ Ao iniciar a lotação ou embarcar em corrida particular/urbana, abre o mapa com
 
 ## 5.25 beta — revisão de usabilidade
 Mapa apresenta destino e valor, permite negociar/confirmar tarifa, volta ao mapa após cotação. Primeiro aceite abre mapa e solicita consentimento de GPS quando não há outro atendimento. Avisos no app aberto, atalho para ativar/testar push no painel do motorista; push depende de inscrição real do aparelho. Pedidos abertos de rota encerrada exibem orientação para cancelar. Sem mudanças em preços, cadastros ou banco.
+
+## 5.26 beta — carro e moto
+Cadastro com tipo de veículo explícito, motoristas antigos confirmam em Conta. Passageiro escolhe carro/moto nas corridas particulares e urbanas. Moto apenas um passageiro e sem lotação. Mazagão: mínimo moto R$7, carro R$11, regra por km existente preservada. Corrida particular a combinar. Backend filtra aceites, push e cotação por veículo; dados existentes mantidos. Sem cobrança automática.

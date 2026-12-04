@@ -27,7 +27,8 @@ Deno.serve(async(req)=>{
  const u=await fetch(url+"/auth/v1/user",{headers:{apikey:anon,Authorization:auth},signal:AbortSignal.timeout(8000)});
  if(!u.ok)return reply({message:"Sessão inválida."},401);const user=await u.json();
  if(!maps)return reply({available:false,message:"Cálculo automático ainda não habilitado. Combine o preço com o motorista."});
- const body=await req.json(),lat=Number(body.lat),lng=Number(body.lng),destination=typeof body.destination==="string"?body.destination.trim():"";
+ const body=await req.json(),lat=Number(body.lat),lng=Number(body.lng),destination=typeof body.destination==="string"?body.destination.trim():"",vehicle=body.vehicle??"carro";
+ if(vehicle!=="carro"&&vehicle!=="moto")return reply({available:false,message:"Escolha carro ou moto."});
  if(typeof body.lat!=="number"||typeof body.lng!=="number"||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||destination.length<3||destination.length>240||body.consent!==true)return reply({available:false,message:"Informe GPS, destino e autorize o cálculo."});
  const headers={apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json"};
  const gate=await fetch(url+"/rest/v1/rpc/express_urban_quote_allow",{method:"POST",headers,body:JSON.stringify({p_user:user.id}),signal:AbortSignal.timeout(8000)});
@@ -38,10 +39,10 @@ Deno.serve(async(req)=>{
  const target=results.find((r:any)=>{const p=r.properties||{},c=r.geometry?.coordinates||[],label=norm([p.name,p.street,p.label,p.neighbourhood].filter(Boolean).join(" "));return c.length>=2&&inside(c[0],c[1])&&["address","venue","street","neighbourhood","borough"].includes(p.layer)&&tokens.length>0&&tokens.every((t:string)=>label.includes(t))&&(!p.country_a||p.country_a==="BRA")});
  if(!target)return reply({available:false,message:"Não localizamos esse destino no mapa. Tente uma rua ou ponto conhecido, ou combine o valor com o motorista."});
  const distance=await routeDistance(maps,[lng,lat],target.geometry.coordinates.slice(0,2));
- const setting=await fetch(url+"/rest/v1/express_fee_settings?id=eq.1&select=urban_minimum,urban_per_km",{headers,signal:AbortSignal.timeout(8000)});if(!setting.ok)throw Error("tariffs");const [s]=await setting.json();const amount=Math.round(Math.max(Number(s.urban_minimum),distance/1000*Number(s.urban_per_km))*100)/100;
+ const setting=await fetch(url+"/rest/v1/express_fee_settings?id=eq.1&select=urban_minimum,urban_moto_minimum,urban_per_km",{headers,signal:AbortSignal.timeout(8000)});if(!setting.ok)throw Error("tariffs");const [s]=await setting.json();const amount=Math.round(Math.max(Number(vehicle==='moto'?s.urban_moto_minimum:s.urban_minimum),distance/1000*Number(s.urban_per_km))*100)/100;
  if(!Number.isFinite(amount)||amount<=0||amount>10000)throw Error("fare");
- const id=crypto.randomUUID();const saved=await fetch(url+"/rest/v1/express_urban_quotes",{method:"POST",headers,body:JSON.stringify({id,owner_id:user.id,lat,lng,destination,distance_m:distance,fare:amount}),signal:AbortSignal.timeout(8000)});
+ const id=crypto.randomUUID();const saved=await fetch(url+"/rest/v1/express_urban_quotes",{method:"POST",headers,body:JSON.stringify({id,owner_id:user.id,lat,lng,destination,distance_m:distance,fare:amount,vehicle_type:vehicle}),signal:AbortSignal.timeout(8000)});
  if(!saved.ok)throw Error("quote");
- return reply({available:true,id,amount,distanceMeters:distance,expiresIn:600,destinationLabel:String(target.properties?.label||destination).slice(0,240)});
+ return reply({available:true,id,amount,vehicle,distanceMeters:distance,expiresIn:600,destinationLabel:String(target.properties?.label||destination).slice(0,240)});
  }catch(e){console.warn("urban-quote",e instanceof Error&&/^(geocode|routes):[0-9]+$|^distance$/.test(e.message)?e.message:"internal");return reply({available:false,message:"Não foi possível calcular a distância por ruas. Confira os dados ou combine com o motorista."})}
 });
