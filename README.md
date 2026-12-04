@@ -59,3 +59,6 @@ Motorista anuncia 2–20 lugares (0 para encomendas). Passageiros reservam uma v
 
 ## 5.5 beta — início após autenticação
 Login por e-mail, Google e sessões existentes abrem a aba Início (painel inicial para motorista). Perfil incompleto recebe aviso com botão para completar dados, sem abrir Conta automaticamente. Salvar perfil retorna ao Início. Sem mudanças no banco ou nas permissões.
+
+## 5.6 beta — escolha inicial de perfil
+Contas com perfil incompleto veem na tela Início dois botões: Sou passageiro ou Sou motorista. Cadastro simplificado por modalidade, nome Google preenchido quando disponível; motorista informa veículo e placa e continua sujeito à aprovação existente. Perfis completos mantêm o acesso habitual. Sem mudanças no banco, OAuth ou privilégios.
