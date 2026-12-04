@@ -125,3 +125,6 @@ Mapa apresenta destino e valor, permite negociar/confirmar tarifa, volta ao mapa
 
 ## 5.26 beta — carro e moto
 Cadastro com tipo de veículo explícito, motoristas antigos confirmam em Conta. Passageiro escolhe carro/moto nas corridas particulares e urbanas. Moto apenas um passageiro e sem lotação. Mazagão: mínimo moto R$7, carro R$11, regra por km existente preservada. Corrida particular a combinar. Backend filtra aceites, push e cotação por veículo; dados existentes mantidos. Sem cobrança automática.
+
+## 5.27 beta — revisão geral
+Repetição de corrida preserva veículo e destino, lotações sem carro confirmado não aceitam reservas, proteção contra alteração de veículo/perfil com atendimento ativo, exclusão de rotas com pedidos bloqueada, aceite exige motorista online no servidor. Valores e dados existentes preservados. Testes de lógica, sem teste físico de GPS/push.
