@@ -470,3 +470,88 @@ end;$$;
 
 revoke all on function public.express_create_request(text,jsonb) from public,anon;
 grant execute on function public.express_create_request(text,jsonb) to authenticated;
+
+-- 5.4 lotação coletiva
+
+create table public.express_route_departures(route_id text primary key references public.express_routes(id) on delete restrict,started_at timestamptz not null default now());
+alter table public.express_route_departures enable row level security;
+revoke all on public.express_route_departures from public,anon,authenticated;
+create or replace function public.express_lotacao_counts() returns table(route_id text,capacity integer,reserved bigint,confirmed bigint,boarded bigint,started boolean) language sql stable security definer set search_path=public,pg_temp as $$
+select r.id,coalesce((r.data->>'seats')::integer,0),coalesce(sum((d.data->>'seats')::integer) filter(where d.state in ('open','accepted','picked','delivered')),0),coalesce(sum((d.data->>'seats')::integer) filter(where d.state in ('accepted','picked','delivered') and d.data->>'fareConfirmed'='true'),0),coalesce(sum((d.data->>'seats')::integer) filter(where d.state in ('picked','delivered')),0),exists(select 1 from public.express_route_departures x where x.route_id=r.id)
+from public.express_routes r left join public.express_deliveries d on d.data->>'routeId'=r.id and d.data->>'kind'='passenger' where auth.uid() is not null and coalesce((r.data->>'seats')::integer,0)>=2 group by r.id,r.data
+$$;
+create or replace function public.express_start_lotacao(p_id text) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare r public.express_routes%rowtype; n integer; boarded integer;
+begin
+if auth.uid() is null then raise exception 'Entre na conta'; end if;
+select * into r from public.express_routes where id=p_id and owner_id=auth.uid() for update;
+if not found or not exists(select 1 from public.express_drivers where id=auth.uid()) then raise exception 'Apenas o motorista aprovado da lotação pode iniciar'; end if;
+n:=coalesce((r.data->>'seats')::integer,0);
+select coalesce(sum((d.data->>'seats')::integer),0) into boarded from public.express_deliveries d where d.data->>'routeId'=p_id and d.data->>'kind'='passenger' and d.driver_id=auth.uid() and d.state='picked' and d.data->>'fareConfirmed'='true' and exists(select 1 from public.express_boarding_codes c where c.request_id=d.id and c.verified);
+if n<2 or boarded<>n then raise exception 'Aguarde o embarque de todos os passageiros (% de %)',boarded,n; end if;
+insert into public.express_route_departures(route_id) values(p_id) on conflict do nothing;
+end;$$;
+create or replace function public.express_lotacao_guard() returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+if new.data->>'kind'='passenger' and new.data->>'type'='lotacao' and new.state='delivered' and old.state<>'delivered' and not exists(select 1 from public.express_route_departures where route_id=new.data->>'routeId') then raise exception 'A lotação ainda não iniciou a viagem'; end if;
+return new;end;$$;
+create trigger express_lotacao_guard_trigger before update of state on public.express_deliveries for each row execute function public.express_lotacao_guard();
+create or replace function public.express_route_delete_guard() returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+if exists(select 1 from public.express_deliveries where data->>'routeId'=old.id and state in ('open','accepted','picked')) then raise exception 'Há reservas ou pedidos ativos nesta lotação'; end if;
+return old;end;$$;
+create trigger express_route_delete_guard_trigger before delete on public.express_routes for each row execute function public.express_route_delete_guard();
+alter table public.express_routes add constraint express_route_seats_valid check(coalesce((data->>'seats')::integer,0)=0 or coalesce((data->>'seats')::integer,0) between 2 and 20);
+create or replace function public.express_create_request(p_id text,p_data jsonb) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare k text:=p_data->>'kind'; t text:=p_data->>'type'; rid text:=coalesce(p_data->>'routeId',''); seats integer:=coalesce((p_data->>'seats')::integer,0); fee numeric:=coalesce((p_data->>'fee')::numeric,0); pr jsonb; lat text:=coalesce(p_data->>'lat',''); lng text:=coalesce(p_data->>'lng',''); r public.express_routes%rowtype;
+begin
+if auth.uid() is null then raise exception 'Entre na sua conta'; end if;
+select data into pr from public.express_profiles where id=auth.uid();
+if coalesce(pr->>'name','')='' or coalesce(pr->>'phone','')='' then raise exception 'Complete seu perfil'; end if;
+if k is null or k not in ('passenger','parcel','piece') or t is null or (k='passenger' and (t not in ('carro','lotacao','urbano') or seats not between 1 and 8)) or (k<>'passenger' and t not in ('moto','lotacao','uber')) then raise exception 'Modalidade inválida'; end if;
+if t='urbano' and (p_data->>'fromCity' is distinct from 'Mazagão' or p_data->>'toCity' is distinct from 'Mazagão' or length(trim(coalesce(p_data->>'dropoff',''))) < 3 or rid<>'') then raise exception 'Corrida urbana: informe destino dentro de Mazagão'; end if;
+if t<>'uber' then fee:=0; end if;
+if k='passenger' then if lat='' or lng='' then raise exception 'Envie a localização GPS'; end if; end if;
+if fee<0 or fee>10000 then raise exception 'Valor inválido'; end if;
+if length(trim(coalesce(p_data->>'fromCity',''))) not between 1 and 80 or length(trim(coalesce(p_data->>'toCity',''))) not between 1 and 80 or length(trim(coalesce(p_data->>'dropoff',''))) not between 1 and 240 or length(coalesce(p_data->>'pickup',''))>240 or length(coalesce(p_data->>'note',''))>500 then raise exception 'Endereço ou observação inválida'; end if;
+if (lat='' and lng<>'') or (lng='' and lat<>'') then raise exception 'GPS inválido'; end if;
+if lat<>'' and (lat !~ '^-?[0-9]+(\.[0-9]+)?$' or lng !~ '^-?[0-9]+(\.[0-9]+)?$' or abs(lat::numeric)>90 or abs(lng::numeric)>180) then raise exception 'GPS inválido'; end if;
+if lat='' and trim(coalesce(p_data->>'pickup',''))='' then raise exception 'Informe um endereço ou GPS'; end if;
+if k<>'passenger' and length(trim(coalesce(p_data->>'part',''))) not between 1 and 160 then raise exception 'Descreva a encomenda'; end if;
+if k='passenger' and t='lotacao' and rid='' then raise exception 'Escolha uma lotação publicada para reservar vagas'; end if;
+if rid<>'' then
+select * into r from public.express_routes where id=rid for update;
+if not found or r.owner_id=auth.uid() or t<>'lotacao' then raise exception 'Viagem indisponível'; end if;
+if exists(select 1 from public.express_route_departures where route_id=rid) then raise exception 'Lotação já saiu'; end if;
+if k='passenger' then
+if coalesce((r.data->>'seats')::integer,0)<2 or not exists(select 1 from public.express_drivers where id=r.owner_id) or (r.data->>'when')::timestamptz < date_trunc('day',now() at time zone 'America/Belem') at time zone 'America/Belem' then raise exception 'Lotação indisponível'; end if;
+if p_data->>'fromCity' is distinct from r.data->>'fromCity' or p_data->>'toCity' is distinct from r.data->>'toCity' then raise exception 'Origem ou destino não corresponde à lotação'; end if;
+if seats+(select coalesce(sum((d.data->>'seats')::integer),0) from public.express_deliveries d where d.data->>'routeId'=rid and d.data->>'kind'='passenger' and d.state in ('open','accepted','picked','delivered'))>(r.data->>'seats')::integer then raise exception 'Não há vagas suficientes'; end if;
+end if;
+end if;
+insert into public.express_deliveries(id,owner_id,data,state) values(p_id,auth.uid(),jsonb_build_object('kind',k,'type',t,'fareFlow',t<>'uber','fareConfirmed',false,'routeId',rid,'seats',case when k='passenger' then seats else 0 end,'fee',case when t='uber' then 0 else fee end,'fromCity',p_data->>'fromCity','toCity',p_data->>'toCity','when',left(coalesce(p_data->>'when',''),32),'created',now()),case when t='uber' then 'external' else 'open' end);
+insert into public.express_private(id,data) values(p_id,jsonb_build_object('part',case when k='passenger' then 'Transporte de passageiros' else p_data->>'part' end,'pickup',p_data->>'pickup','dropoff',p_data->>'dropoff','note',p_data->>'note','lat',lat,'lng',lng,'accuracy',left(coalesce(p_data->>'accuracy',''),12),'owner',pr->>'name','contact',pr->>'phone'));
+end;$$;
+create or replace function public.express_claim(p_id text) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare pr jsonb; d public.express_deliveries%rowtype; r public.express_routes%rowtype; reserved integer; rid text;
+begin
+select data into pr from public.express_profiles where id=auth.uid() and data->>'role'='motorista';
+if coalesce(pr->>'name','')='' or coalesce(pr->>'phone','')='' then raise exception 'Perfil de motorista necessário'; end if;
+select * into d from public.express_deliveries where id=p_id and state='open' and owner_id<>auth.uid() for update;
+if not found then raise exception 'Corrida indisponível'; end if;
+rid:=coalesce(d.data->>'routeId','');
+if d.data->>'kind'='passenger' and d.data->>'type'='lotacao' and rid='' then raise exception 'Solicite vaga em uma lotação publicada'; end if;
+if d.data->>'kind'='passenger' and not exists(select 1 from public.express_drivers where id=auth.uid()) then raise exception 'Motorista ainda não aprovado'; end if;
+if rid<>'' then
+select * into r from public.express_routes where id=rid and owner_id=auth.uid() for update;
+if not found then raise exception 'Viagem não disponível para este motorista'; end if;
+if exists(select 1 from public.express_route_departures where route_id=rid) then raise exception 'Lotação já saiu'; end if;
+if d.data->>'kind'='passenger' then
+select coalesce(sum((data->>'seats')::integer),0) into reserved from public.express_deliveries where data->>'routeId'=rid and data->>'kind'='passenger' and state in ('accepted','picked','delivered');
+if reserved+(d.data->>'seats')::integer>coalesce((r.data->>'seats')::integer,0) then raise exception 'Não há vagas suficientes'; end if;
+end if;
+end if;
+update public.express_deliveries set state='accepted',driver_id=auth.uid(),driver_name=pr->>'name',driver_phone=pr->>'phone',driver_vehicle=pr->>'vehicle',driver_plate=pr->>'plate' where id=p_id;
+end;$$;
+revoke all on function public.express_lotacao_counts(),public.express_start_lotacao(text),public.express_lotacao_guard(),public.express_route_delete_guard() from public,anon,authenticated;
+grant execute on function public.express_lotacao_counts(),public.express_start_lotacao(text) to authenticated;
