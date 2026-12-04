@@ -8,19 +8,19 @@
   "theme_color": "#101D36",
   "icons": [
     {
-      "src": "bivai-icon-192.png",
+      "src": "bivai-icon-192.png?v=530",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "bivai-icon-512.png",
+      "src": "bivai-icon-512.png?v=530",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-mobility.svg",
+      "src": "icon-mobility.svg?v=530",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -36,5 +36,6 @@
       "url": "url"
     }
   },
-  "description": "BIVAI — Chamou, chegou! Corridas, lotações e encomendas no Amapá."
+  "description": "BIVAI — Chamou, chegou! Corridas, lotações e encomendas no Amapá.",
+  "lang": "pt-BR"
 }
