@@ -53,3 +53,6 @@ Corrige restauração de formulário particular após erro de envio; importa com
 
 ## 5.3 beta — Entrada e cadastro
 Tela de boas-vindas para usuários sem sessão, formulários separados de login e cadastro por e-mail, mostrar senha, recuperação, completar perfil e botão OAuth Google. Requer configurar Google Auth Platform (cliente web, origem https://cardosoalberto576-lgtm.github.io e callback https://bchwdvwmzmovwxtnwhsj.supabase.co/auth/v1/callback) e provedor Google no Supabase. Site URL e Redirect URLs devem incluir https://cardosoalberto576-lgtm.github.io/BTECH-EXPRESS/. Não armazenar segredo OAuth no GitHub. Google não habilitado nesta alteração. Login por e-mail preservado. Sem mudança em privilégios administrativos ou pagamentos.
+
+## 5.4 beta — lotação coletiva
+Motorista anuncia 2–20 lugares (0 para encomendas). Passageiros reservam uma viagem publicada. Contador agregado de reservados/confirmados/embarcados, limite de reservas no banco, partida separada e condicionada a todos os lugares embarcados com código. Horário é previsão, novas reservas no dia anunciado. Pedido individual de lotação sem rota não inicia. Corridas particulares e urbanas preservadas. Teste real entre contas ainda necessário; desistência após embarque exige suporte. Sem mudanças em pagamentos.
