@@ -1,17 +1,23 @@
 {
-  "name": "VemRumo",
-  "short_name": "VemRumo",
+  "name": "BIVAI",
+  "short_name": "BIVAI",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6fb",
-  "theme_color": "#101d35",
+  "background_color": "#f4f6fa",
+  "theme_color": "#101D36",
   "icons": [
     {
-      "src": "vemrumo-icon.webp",
+      "src": "bivai-icon-192.png",
       "sizes": "192x192",
-      "type": "image/webp",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "bivai-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-mobility.svg",
@@ -30,5 +36,5 @@
       "url": "url"
     }
   },
-  "description": "Seu destino começa aqui. Viagens e entregas."
+  "description": "BIVAI — Chamou, chegou! Corridas, lotações e encomendas no Amapá."
 }

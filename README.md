@@ -1,4 +1,4 @@
-# VemRumo — piloto (anteriormente BTECH Express)
+# BIVAI — piloto (Chamou, chegou!)
 Central de fornecedores, encomendas, corridas fechadas de passageiros, lotações com vagas e GPS de embarque sob autorização. Redirecionamento ao Uber Envios apenas para encomendas. Não há catálogo nem entrega pelo fornecedor.
 
 ## Publicação
@@ -83,11 +83,11 @@ Use contas próprias de teste, sem dados de terceiros, sem pagamentos e sem desl
 ### Atualizações dos aplicativos instalados
 A distribuição continua pelo mesmo endereço GitHub Pages. O service worker prioriza a rede; ao abrir uma nova sessão online, a versão publicada é obtida automaticamente. Quando o aplicativo permanece aberto, a interface verifica uma nova versão ao voltar ao foco, recuperar a conexão e a cada três minutos, exibindo aviso com opção de atualizar. Não força recarregamento durante uso; bloqueia atualização manual enquanto formulário, rascunho, sincronização ou envio estiverem ativos. Não limpa armazenamento local nem dados do Supabase. Na publicação de cada versão, atualizar também o identificador `meta[name="btech-build"]` no index.html e o nome CACHE no sw.js; publicar ambos juntos. Alterações somente na ramificação de desenvolvimento não chegam aos usuários até publicação no main. A entrega depende de conexão, do GitHub Pages e do navegador; aparelhos com versão anterior precisam reabrir o app online uma vez para obter o novo mecanismo. Testes de interface instalada em Android/iOS ainda pendentes.
 
-## 5.9 beta — VemRumo
+## 5.9 beta — BIVAI
 Nova marca visível no título, telas, convites e manifesto de instalação. Slogan: Seu destino começa aqui. Mantidos repositório, endereço de hospedagem, start_url, escopo, chaves locais, login e tabelas do banco; nenhuma migração ou cobrança. Ícone de mobilidade existente preservado. O nome na tela inicial de instalações antigas pode depender do navegador e não mudar imediatamente. Sete testes simulados de regressão aprovados; validar em dispositivos reais. Disponibilidade jurídica da marca pendente.
 
 ### 5.9 beta.2 — imagem da marca
-Logo VemRumo gerada para a marca, otimizada em WebP 192×192 e utilizada no cabeçalho, login e manifesto. SVG compatível com caminhos existentes incorpora a mesma imagem. Ilustração de mobilidade do início preservada. Cache atualizado; armazenamento, login e banco intactos. O ícone instalado pode depender da atualização do navegador.
+Logo BIVAI gerada para a marca, otimizada em WebP 192×192 e utilizada no cabeçalho, login e manifesto. SVG compatível com caminhos existentes incorpora a mesma imagem. Ilustração de mobilidade do início preservada. Cache atualizado; armazenamento, login e banco intactos. O ícone instalado pode depender da atualização do navegador.
 
 ### 5.9 beta.3 — envio de viagens
 Avisos de validação e falhas da rede aparecem dentro dos formulários, mensagens do servidor preservadas, botões exibem progresso e evitam envio repetido. Publicação de lotação continua exigindo perfil e aprovação de motorista. Sem alteração no banco, nas permissões ou nos registros existentes. Testes reais em dispositivos pendentes.
@@ -128,3 +128,6 @@ Cadastro com tipo de veículo explícito, motoristas antigos confirmam em Conta.
 
 ## 5.27 beta — revisão geral
 Repetição de corrida preserva veículo e destino, lotações sem carro confirmado não aceitam reservas, proteção contra alteração de veículo/perfil com atendimento ativo, exclusão de rotas com pedidos bloqueada, aceite exige motorista online no servidor. Valores e dados existentes preservados. Testes de lógica, sem teste físico de GPS/push.
+
+## 5.28 beta — identidade BIVAI
+Marca definitiva BIVAI, slogan Chamou, chegou!, nova paleta, ícones PNG 192/512 e SVG, login, abertura, painel administrativo, compartilhamento, avisos e material promocional. Endereço HTTPS, OAuth, escopo PWA, chave local e protocolo de compartilhamento permanecem compatíveis. Sem alteração de dados, preços ou integrações. Ícones antigos podem permanecer no launcher até atualização pelo sistema ou reinstalação do atalho.

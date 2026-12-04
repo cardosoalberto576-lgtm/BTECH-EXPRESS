@@ -44,7 +44,7 @@ grant select,insert on public.express_deliveries to authenticated;
 -- Após criar sua conta, substitua o e-mail:
 -- insert into public.express_admins(id) select id from auth.users where email='seu-email@exemplo.com';
 
--- BTECH Express 3.0: execute depois do schema original (ou use schema.sql completo em projeto novo).
+-- BIVAI — esquema legado 3.0: execute depois do schema original (ou use schema.sql completo em projeto novo).
 begin;
 create table if not exists public.express_drivers(id uuid primary key references auth.users on delete cascade,approved_at timestamptz not null default now());
 create table if not exists public.express_private(id text primary key references public.express_deliveries(id) on delete cascade,data jsonb not null);
