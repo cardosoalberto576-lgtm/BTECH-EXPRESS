@@ -119,3 +119,6 @@ Leaflet 1.9.4 / OpenStreetMap e Edge Function live-trip-route usando ORS_API_KEY
 
 ## 5.24 beta — GPS em navegação e fila de corridas
 Ao iniciar a lotação ou embarcar em corrida particular/urbana, abre o mapa com acompanhamento do GPS. O motorista pode alternar visão geral e seguir GPS. Lotação em andamento recebe pedidos até a capacidade original (vagas consumidas por viagens concluídas não são reabertas), enquanto houver passageiro aceito/embarcado e a data da rota for a atual. Pedidos de outras corridas podem ser aceitos para depois sem interromper o GPS atual. Novos pedidos no mapa e push existentes. Não há reserva automática nem cobrança. Testar em aparelhos reais.
+
+## 5.25 beta — revisão de usabilidade
+Mapa apresenta destino e valor, permite negociar/confirmar tarifa, volta ao mapa após cotação. Primeiro aceite abre mapa e solicita consentimento de GPS quando não há outro atendimento. Avisos no app aberto, atalho para ativar/testar push no painel do motorista; push depende de inscrição real do aparelho. Pedidos abertos de rota encerrada exibem orientação para cancelar. Sem mudanças em preços, cadastros ou banco.
