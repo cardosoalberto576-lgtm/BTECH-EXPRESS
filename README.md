@@ -41,3 +41,6 @@ GPS primeiro; destino e endereço de entrega; descrição do objeto. Sem frete o
 
 ## 4.7 — Corridas particulares em todo o Amapá
 Seleção de origem e destino entre os 16 municípios do Amapá e Anauerapucu (Santana), inclusive viagens dentro do mesmo município. GPS obrigatório no embarque. Preço negociado diretamente, informado pelo motorista e confirmado pelo cliente; taxa da plataforma separada. Não representa garantia de motorista disponível, trajeto viável ou autorização de transporte. Nenhuma alteração nas cobranças. Lista de localidades também utilizada na interpretação de mensagens.
+
+## 5.0 beta — preparação de lançamento
+Código de embarque de quatro dígitos, cinco tentativas e desbloqueio administrativo; novos pedidos somente. Chamados internos de suporte, painel agregado, disponibilidade recente por município declarado, convite sem bônus, aviso preliminar de privacidade, recuperação de senha com URL explícita. Configurar URL oficial e redirects no painel Auth antes de testar e-mail. Sem push em segundo plano, rastreamento ao vivo, agendamento, bônus de indicação ou cobrança automática. Revisão jurídica, segurança e testes reais pendentes. Não liberar como produção comercial ainda.
