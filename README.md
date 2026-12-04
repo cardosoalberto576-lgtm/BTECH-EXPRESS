@@ -94,3 +94,6 @@ Avisos de validação e falhas da rede aparecem dentro dos formulários, mensage
 
 ## 5.10 beta — saída com vagas livres
 Motorista aprovado pode iniciar lotação com pelo menos um passageiro embarcado com preço e PIN confirmados, sem exigir capacidade completa. Reservas ativas ainda pendentes precisam ser resolvidas antes de sair; novas reservas bloqueadas após saída. Aplica migration-5.10.sql ao projeto existente. Sem exclusão de registros ou cobrança. Testes reais pendentes.
+
+## 5.11 beta — seleção de localidades e embarque simplificado
+Listas de localidades em origem/destino de anúncio, filtro de lotação e corrida particular, principais localidades primeiro. Motorista confirma embarque diretamente, sem PIN; mantém aprovação, vínculo ao pedido e confirmação de valor. Códigos históricos preservados e novos códigos não gerados. A confirmação unilateral reduz a proteção contra embarque indevido; conferir placa e motorista. Aplicar migration-5.11.sql ao banco existente. Atualizar aplicativos antigos antes de novos embarques. Sem exclusão de dados.
