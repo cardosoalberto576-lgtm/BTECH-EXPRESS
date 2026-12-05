@@ -37,10 +37,11 @@ Deno.serve(async(req)=>{
  if(!match)return reply({available:false,message:"Endereço não localizado. Use o Google Maps ou confirme o destino."});
  target=match.geometry.coordinates.slice(0,2);label=String(match.properties?.label||city).slice(0,240);approximate=!specific||match.properties?.layer!=="address";
  }
- const res=await fetch(route,{method:"POST",headers:{Authorization:key,"Content-Type":"application/json"},body:JSON.stringify({coordinates:[from,target],radiuses:[500,500],instructions:false}),signal:AbortSignal.timeout(15000)});
+ const res=await fetch(route,{method:"POST",headers:{Authorization:key,"Content-Type":"application/json"},body:JSON.stringify({coordinates:[from,target],radiuses:[500,500],instructions:true,language:"br",instructions_format:"text"}),signal:AbortSignal.timeout(15000)});
  if(!res.ok)return reply({available:false,message:"Não há rota viária disponível para este trajeto."});
  const j=await res.json(),f=j.features?.[0],s=f?.properties?.summary,c=f?.geometry?.coordinates;
  if(!Array.isArray(c)||c.length<2||!Number.isFinite(s?.distance)||!Number.isFinite(s?.duration))throw Error("route");
- return reply({available:true,coordinates:c,target,label,approximate,distanceMeters:s.distance,durationSeconds:s.duration,stage:d.state});
+ const steps=(f.properties?.segments||[]).flatMap((seg:any)=>seg.steps||[]).filter((x:any)=>Array.isArray(x.way_points)&&x.way_points.length===2&&x.way_points.every((n:any)=>Number.isInteger(n)&&n>=0&&n<c.length)&&x.way_points[0]<=x.way_points[1]).map((x:any)=>({instruction:String(x.instruction||"").slice(0,300),name:String(x.name||"").slice(0,160),type:Number(x.type),distance:Number(x.distance)||0,duration:Number(x.duration)||0,wayPoints:x.way_points}));
+ return reply({available:true,coordinates:c,target,label,approximate,distanceMeters:s.distance,durationSeconds:s.duration,stage:d.state,steps});
  }catch{return reply({available:false,message:"Não foi possível calcular a rota agora."})}
 });
