@@ -16,9 +16,18 @@ Deno.serve(async(req)=>{
  if(typeof b.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(b.id))return reply({message:"Pedido inválido"},400);
  const id=encodeURIComponent(b.id),[d]=await get("/rest/v1/express_deliveries?id=eq."+id+"&select=id,owner_id,driver_id,state,data");
  if(!d||!["accepted","picked"].includes(d.state)||![d.owner_id,d.driver_id].includes(u.id))return reply({message:"Viagem não disponível"},403);
- const [[live],[priv]]=await Promise.all([get("/rest/v1/express_live_locations?request_id=eq."+id+"&select=lat,lng,updated_at"),get("/rest/v1/express_private?id=eq."+id+"&select=data")]);
- if(!live||Date.now()-Date.parse(live.updated_at)>90000)return reply({available:false,message:"Aguardando GPS atualizado do motorista."});
- const from=point(live.lat,live.lng);if(!from||!key)return reply({available:false,message:"Rota indisponível."});
+ if(b.stage!==undefined&&b.stage!==d.state)return reply({available:false,message:"Viagem atualizada. Recalculando."});
+ // Only the assigned driver can submit a local origin. Never persist it or expose it to the passenger.
+ const driverLocal=b.origin!==undefined&&u.id===d.driver_id;
+ if(b.origin!==undefined&&!driverLocal)return reply({message:"Origem local não autorizada"},403);
+ const origin=b.origin,age=Date.now()-Date.parse(origin?.updatedAt);
+ const local=driverLocal&&typeof origin?.lat==="number"&&typeof origin?.lng==="number"&&Number.isFinite(age)&&age>=-1000&&age<=30000?point(origin.lat,origin.lng):null;
+ if(driverLocal&&!local)return reply({available:false,message:"GPS local desatualizado. Atualize a localização."});
+ const [[live],[priv]]=await Promise.all([driverLocal?Promise.resolve([]):get("/rest/v1/express_live_locations?request_id=eq."+id+"&select=lat,lng,updated_at"),get("/rest/v1/express_private?id=eq."+id+"&select=data")]);
+ const remoteAge=Date.now()-Date.parse(live?.updated_at);
+ const from=local||(live&&Number.isFinite(remoteAge)&&remoteAge>=-1000&&remoteAge<=90000?point(live.lat,live.lng):null);
+ if(!from)return reply({available:false,message:"Aguardando GPS atualizado do motorista."});
+ if(!key)return reply({available:false,message:"Serviço de rotas indisponível."});
  const gate=await fetch(url+"/rest/v1/rpc/express_live_route_allow",{method:"POST",headers,body:"{}",signal:AbortSignal.timeout(8000)});
  if(!gate.ok||await gate.json()!==true)return reply({available:false,message:"Aguarde para recalcular a rota."});
  const data={...d.data,...priv?.data};
