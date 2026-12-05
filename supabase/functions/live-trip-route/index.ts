@@ -22,7 +22,9 @@ Deno.serve(async(req)=>{
  const gate=await fetch(url+"/rest/v1/rpc/express_live_route_allow",{method:"POST",headers,body:"{}",signal:AbortSignal.timeout(8000)});
  if(!gate.ok||await gate.json()!==true)return reply({available:false,message:"Aguarde para recalcular a rota."});
  const data={...d.data,...priv?.data};
- let target=d.state==="accepted"?point(data.lat,data.lng):null,label=d.state==="accepted"?"Ponto de embarque":"Destino",approximate=false;
+ const pin= data.kind==="passenger"&&["carro","lotacao"].includes(data.type)?point(data.destinationLat,data.destinationLng):null;
+ const exact=pin&&pin[0]>=-55&&pin[0]<=-49&&pin[1]>=-2&&pin[1]<=5?pin:null;
+ let target=d.state==="accepted"?point(data.lat,data.lng):exact,label=d.state==="accepted"?"Ponto de embarque":exact?"Ponto de desembarque marcado":"Destino",approximate=false;
  if(!target){
  const city=String(d.state==="accepted"?data.fromCity||"":data.toCity||"").trim(),address=String(d.state==="accepted"?data.pickup||"":data.dropoff||"").trim();
  const query=[address&&norm(address)!==norm(city)?address:"",city,"Amapá","Brasil"].filter(Boolean).join(", ");
