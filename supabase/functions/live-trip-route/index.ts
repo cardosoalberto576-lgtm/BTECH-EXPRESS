@@ -16,12 +16,11 @@ Deno.serve(async(req)=>{
  if(typeof b.id!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(b.id))return reply({message:"Pedido inválido"},400);
  const id=encodeURIComponent(b.id),[d]=await get("/rest/v1/express_deliveries?id=eq."+id+"&select=id,owner_id,driver_id,state,data");
  if(!d||!["accepted","picked"].includes(d.state)||![d.owner_id,d.driver_id].includes(u.id))return reply({message:"Viagem não disponível"},403);
- const [live]=await get("/rest/v1/express_live_locations?request_id=eq."+id+"&select=lat,lng,updated_at");
+ const [[live],[priv]]=await Promise.all([get("/rest/v1/express_live_locations?request_id=eq."+id+"&select=lat,lng,updated_at"),get("/rest/v1/express_private?id=eq."+id+"&select=data")]);
  if(!live||Date.now()-Date.parse(live.updated_at)>90000)return reply({available:false,message:"Aguardando GPS atualizado do motorista."});
  const from=point(live.lat,live.lng);if(!from||!key)return reply({available:false,message:"Rota indisponível."});
  const gate=await fetch(url+"/rest/v1/rpc/express_live_route_allow",{method:"POST",headers,body:"{}",signal:AbortSignal.timeout(8000)});
  if(!gate.ok||await gate.json()!==true)return reply({available:false,message:"Aguarde para recalcular a rota."});
- const [priv]=await get("/rest/v1/express_private?id=eq."+id+"&select=data");
  const data={...d.data,...priv?.data};
  let target=d.state==="accepted"?point(data.lat,data.lng):null,label=d.state==="accepted"?"Ponto de embarque":"Destino",approximate=false;
  if(!target){
@@ -29,7 +28,7 @@ Deno.serve(async(req)=>{
  const query=[address&&norm(address)!==norm(city)?address:"",city,"Amapá","Brasil"].filter(Boolean).join(", ");
  if(!city||query.length>500)return reply({available:false,message:"Destino não informado."});
  const params=new URLSearchParams({text:query,"boundary.country":"BRA","boundary.rect.min_lon":"-55","boundary.rect.max_lon":"-49","boundary.rect.min_lat":"-2","boundary.rect.max_lat":"5",size:"5"});
- const res=await fetch(geo+"?"+params,{headers:{Authorization:key},signal:AbortSignal.timeout(12000)});
+ const res=await fetch(geo+"?"+params,{headers:{Authorization:key},signal:AbortSignal.timeout(6500)});
  if(!res.ok)throw Error("geocode");
  const j=await res.json(),specific=!!address&&norm(address)!==norm(city);
  const tokens=norm(address).split(/[^a-z0-9]+/).filter((s:string)=>s.length>2&&!["rua","avenida","bairro","travessa","amapa","brasil"].includes(s));
@@ -37,8 +36,10 @@ Deno.serve(async(req)=>{
  if(!match)return reply({available:false,message:"Endereço não localizado. Use o Google Maps ou confirme o destino."});
  target=match.geometry.coordinates.slice(0,2);label=String(match.properties?.label||city).slice(0,240);approximate=!specific||match.properties?.layer!=="address";
  }
- const res=await fetch(route,{method:"POST",headers:{Authorization:key,"Content-Type":"application/json"},body:JSON.stringify({coordinates:[from,target],radiuses:[500,500],instructions:true,language:"br",instructions_format:"text"}),signal:AbortSignal.timeout(15000)});
- if(!res.ok)return reply({available:false,message:"Não há rota viária disponível para este trajeto."});
+ const requestRoute=(options:Record<string,unknown>,timeout:number)=>fetch(route,{method:"POST",headers:{Authorization:key,"Content-Type":"application/json"},body:JSON.stringify({coordinates:[from,target],radiuses:[500,500],...options}),signal:AbortSignal.timeout(timeout)});
+ let res=await requestRoute({instructions:true,language:"pt",instructions_format:"text"},8000);
+ if(res.status===400||res.status===422){console.warn("live-trip-route instructions rejected",res.status);await res.body?.cancel();res=await requestRoute({instructions:false},6500);}
+ if(!res.ok){console.warn("live-trip-route provider status",res.status);const message=res.status===429?"Serviço de rotas ocupado. Tentando novamente.":res.status===401||res.status===403?"Serviço de rotas indisponível. Use o mapa externo se necessário.":res.status>=500?"Serviço de rotas instável. Tentando novamente.":"Não foi possível calcular uma rota viária. Confira o destino.";return reply({available:false,message});}
  const j=await res.json(),f=j.features?.[0],s=f?.properties?.summary,c=f?.geometry?.coordinates;
  if(!Array.isArray(c)||c.length<2||!Number.isFinite(s?.distance)||!Number.isFinite(s?.duration))throw Error("route");
  const steps=(f.properties?.segments||[]).flatMap((seg:any)=>seg.steps||[]).filter((x:any)=>Array.isArray(x.way_points)&&x.way_points.length===2&&x.way_points.every((n:any)=>Number.isInteger(n)&&n>=0&&n<c.length)&&x.way_points[0]<=x.way_points[1]).map((x:any)=>({instruction:String(x.instruction||"").slice(0,300),name:String(x.name||"").slice(0,160),type:Number(x.type),distance:Number(x.distance)||0,duration:Number(x.duration)||0,wayPoints:x.way_points}));
